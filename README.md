@@ -1,111 +1,142 @@
 # Phishing Website Detection Using Machine Learning
 
 ## Overview
-This project uses machine learning to classify websites as **legitimate** or **phishing** based on characteristics extracted from their URLs, domains, and webpage structure.
 
-The work is implemented in the `Phishing.ipynb` Jupyter Notebook.
+This project implements a supervised machine learning approach to classify websites as legitimate or phishing using pre-extracted URL, website content, domain and reputation features. Decision Tree and Random Forest classifiers are trained and compared using multiple classification metrics. Random Forest achieves the best observed test accuracy of **96.66%**.
+
+## Objective
+
+To identify phishing websites based on their characteristics, evaluate feature selection using Recursive Feature Elimination with Cross-Validation (RFECV), and compare the performance of tree-based classification models.
 
 ## Dataset
-- File: `phishing_dataset_3.csv`
-- Records: 10,630
-- Columns: 90 (including the URL, an index column, and the target label)
-- Target column: `status`
-- Target classes: `legitimate` and `phishing`
 
-The notebook removes the `Unnamed: 0` index column and the raw `url` column. It maps the target labels to numeric values:
-- `legitimate` → `0`
-- `phishing` → `1`
+The project uses `phishing_dataset_3.csv`.
 
-## Project Workflow
-1. Load the dataset using Pandas.
-2. Inspect the dataset, column types, and target distribution.
-3. Remove the unnecessary index and raw URL columns.
-4. Encode the target labels.
-5. Explore class balancing using SMOTE.
-6. Apply Recursive Feature Elimination (RFE) with a Random Forest estimator to identify important features.
-7. Select the following 10 features:
-   - `length_url`
-   - `length_hostname`
-   - `nb_www`
-   - `longest_word_path`
-   - `nb_hyperlinks`
-   - `ratio_extHyperlinks`
-   - `domain_age`
-   - `web_traffic`
-   - `google_index`
-   - `page_rank`
-8. Split the selected data into training and testing sets (80:20), using `random_state=42`.
-9. Train a Decision Tree classifier with entropy as the splitting criterion, `max_depth=50`, and `random_state=42`.
-10. Evaluate the model using accuracy.
+| Attribute | Value |
+| --- | ---: |
+| Total samples | 10,630 |
+| Original columns | 90 |
+| Numerical input features after preprocessing | 87 |
+| Legitimate websites | 4,915 |
+| Phishing websites | 5,715 |
+| Missing values | 0 |
+| Duplicate rows (excluding index) | 0 |
+| Training samples | 8,504 |
+| Testing samples | 2,126 |
 
-**Note:** The notebook creates a SMOTE-resampled dataset, but the subsequent feature-selection and Decision Tree training cells use the cleaned original dataframe (`df`), rather than the resampled dataframe (`balanced_df`).
-
-## Model and Result
-- Algorithm: Decision Tree Classifier
-- Splitting criterion: Entropy
-- Maximum depth: 50
-- Test size: 20%
-- Random state: 42
-- Accuracy recorded in the notebook: **92.99%**
-
-This is the accuracy reported by the notebook's current train-test split. It is not a guarantee of performance on unseen real-world websites.
+The target column, `status`, is encoded as `0` for legitimate websites and `1` for phishing websites. Features include URL length, hostname length, IP address indicators, suspicious URL patterns, hyperlinks, domain age, web traffic, DNS records and search engine indexing.
 
 ## Technologies Used
+
 - Python
 - Pandas
-- NumPy
+- Scikit-learn
 - Matplotlib
 - Seaborn
-- Scikit-learn
-- imbalanced-learn (SMOTE)
 - Jupyter Notebook
 
-## How to Run
+## Project Workflow
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/<your-username>/<your-repository>.git
-cd <your-repository>
+1. **Data exploration:** Inspect dataset dimensions, data types, missing values, duplicate records and class distribution.
+2. **Data preprocessing:** Remove the index and raw URL columns, encode the target labels and separate input features from the target. Oversampling is not used because the classes are relatively balanced. Feature scaling is unnecessary for the selected tree-based models.
+3. **Train-test split:** Perform a stratified 80:20 split with `random_state=42` to preserve class proportions.
+4. **Correlation analysis:** Calculate Pearson correlations using only the training dataset and visualize them with a heatmap.
+5. **Feature selection:** Apply RFECV using Random Forest, five-fold cross-validation and F1-score as the scoring metric. RFECV retains all 87 features, so both final models are trained using the complete feature set.
+6. **Model training:** Train Decision Tree and Random Forest classifiers on the training dataset.
+7. **Model evaluation:** Evaluate predictions on the held-out test dataset using accuracy, precision, recall, F1-score, specificity and confusion matrices.
+8. **Model comparison:** Compare evaluation metrics using a table and grouped bar chart.
+
+## Machine Learning Models
+
+### Decision Tree Classifier
+
+A tree-based classifier that recursively splits data using feature thresholds. Entropy is used to measure impurity and determine splits.
+
+- Criterion: `entropy`
+- Maximum depth: `50`
+- Random state: `42`
+
+### Random Forest Classifier
+
+An ensemble of decision trees trained with randomized sampling and feature selection. Aggregating predictions helps reduce variance compared with an individual decision tree.
+
+- Number of estimators: `100`
+- Random state: `42`
+- Parallel processing: `n_jobs=-1`
+
+## Results
+
+| Evaluation metric | Decision Tree | Random Forest |
+| --- | ---: | ---: |
+| Accuracy | 94.45% | **96.66%** |
+| Precision | 95.47% | **97.69%** |
+| Recall | 94.14% | **96.06%** |
+| F1-score | 94.80% | **96.87%** |
+| Specificity | 94.81% | **97.36%** |
+| False positives | 51 | **26** |
+| False negatives | 67 | **45** |
+
+Precision, recall and F1-score use phishing as the positive class. Specificity measures the proportion of legitimate websites correctly classified.
+
+Random Forest outperforms Decision Tree across all recorded metrics, improving accuracy by 2.21 percentage points and reducing the number of missed phishing websites from 67 to 45.
+
+## Project Structure
+
+```text
+Phishing/
+├── Phi.ipynb
+├── phishing_dataset_3.csv
+├── requirements.txt
+└── README.md
 ```
 
-### 2. Create and activate a virtual environment
+## Installation and Execution
 
-Windows CMD:
-```cmd
+Open a terminal in the project directory and create a virtual environment:
+
+```bash
 python -m venv env
+```
+
+Activate the environment on Windows:
+
+```cmd
 env\Scripts\activate
 ```
 
-Windows PowerShell:
-```powershell
-python -m venv env
-.\env\Scripts\Activate.ps1
-```
+On Linux or macOS:
 
-### 3. Install dependencies
 ```bash
-pip install -r requirements.txt
+source env/bin/activate
 ```
 
-### 4. Check the dataset filename
-Keep `phishing_dataset_3.csv` in the project root, in the same directory as `Phishing.ipynb`. The notebook expects this exact filename.
+Install dependencies and Jupyter Notebook:
 
-### 5. Launch Jupyter Notebook
+```bash
+python -m pip install -r requirements.txt
+python -m pip install notebook
+```
+
+If a requirements file is unavailable, install the notebook dependencies directly:
+
+```bash
+python -m pip install pandas scikit-learn matplotlib seaborn notebook
+```
+
+Ensure `phishing_dataset_3.csv` is in the same directory as the notebook, then launch Jupyter:
+
 ```bash
 jupyter notebook
 ```
 
-Open `Phishing.ipynb` and run the cells in order.
+Open `Phi.ipynb` and run all cells sequentially. RFECV may take considerable time because it evaluates feature subsets using five-fold cross-validation.
 
-## Repository Structure
-```text
-.
-├── Phishing.ipynb
-├── phishing_dataset_3.csv
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
+## Limitations
 
-## Disclaimer
-This project is an educational machine learning exercise. Its predictions should not be treated as the sole basis for deciding whether a website is safe.
+- The project uses pre-extracted features rather than extracting features from live URLs.
+- Results are based on a stratified held-out test split and do not guarantee equivalent performance on unseen domains or newly emerging phishing websites.
+- Hyperparameter tuning, model persistence and deployment are outside the current scope.
+
+## Conclusion
+
+This project demonstrates the application of supervised machine learning to phishing website detection. RFECV identified retaining all 87 input features as the best configuration among the evaluated subsets. Random Forest achieved the strongest observed performance, with 96.66% test accuracy and a 96.87% F1-score, while producing fewer false positives and false negatives than Decision Tree.
